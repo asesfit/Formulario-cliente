@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulario de Diagnóstico – Centro de Entrenamiento</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --paper: #f5f0e8;
+    --accent: #c8432a;
+    --accent-light: #f0e0dc;
+    --line: #d4cdc0;
+    --muted: #7a7268;
+    --white: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--ink);
+    color: var(--white);
+    padding: 48px 60px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 260px; height: 260px;
+    border: 40px solid var(--accent);
+    border-radius: 50%;
+    opacity: .25;
+  }
+  .header-label {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 700;
+    line-height: 1.15;
+    max-width: 600px;
+  }
+  .header p {
+    margin-top: 16px;
+    font-size: 15px;
+    color: #bbb;
+    max-width: 520px;
+    line-height: 1.7;
+  }
+
+  /* ── NAVIGATION TABS ── */
+  .tab-nav {
+    display: flex;
+    background: var(--ink);
+    padding: 0 60px;
+    border-top: 1px solid #333;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    color: #888;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 16px 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all .25s;
+  }
+  .tab-btn:hover { color: #ccc; }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── MAIN LAYOUT ── */
+  .main { max-width: 860px; margin: 0 auto; padding: 48px 40px 80px; }
+
+  /* ── FORM SECTION ── */
+  .form-view { display: block; }
+  .results-view { display: none; }
+
+  .section {
+    margin-bottom: 52px;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .section-number {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  /* ── FIELD ── */
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .field-grid.full { grid-template-columns: 1fr; }
+  .field-grid.thirds { grid-template-columns: 1fr 1fr 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .field input,
+  .field textarea,
+  .field select {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 12px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    transition: border-color .2s;
+    width: 100%;
+  }
+  .field input:focus,
+  .field textarea:focus,
+  .field select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .field textarea { resize: vertical; min-height: 90px; }
+  .field .hint {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* prefix/suffix inputs */
+  .input-wrap { position: relative; }
+  .input-wrap .prefix, .input-wrap .suffix {
+    position: absolute;
+    top: 50%; transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 14px;
+    pointer-events: none;
+  }
+  .input-wrap .prefix { left: 12px; }
+  .input-wrap .suffix { right: 12px; }
+  .input-wrap input.has-prefix { padding-left: 28px; }
+  .input-wrap input.has-suffix { padding-right: 28px; }
+
+  /* ── RADIO / CHECK GROUPS ── */
+  .check-group { display: flex; flex-wrap: wrap; gap: 10px; }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all .2s;
+  }
+  .check-item:has(input:checked) {
+    background: var(--accent-light);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .check-item input { display: none; }
+
+  /* ── SUBMIT ── */
+  .submit-area { text-align: center; margin-top: 40px; }
+  .btn-submit {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 18px 56px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 500;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+  }
+  .btn-submit:hover { background: #a83320; transform: translateY(-1px); }
+  .btn-submit:active { transform: translateY(0); }
+
+  /* ── RESULTS PAGE ── */
+  .results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .results-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+  }
+  .btn-back, .btn-clear {
+    border: 1px solid var(--ink);
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-back:hover { background: var(--ink); color: white; }
+  .btn-clear { border-color: var(--accent); color: var(--accent); margin-left: 10px; }
+  .btn-clear:hover { background: var(--accent); color: white; }
+
+  .no-results {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+  }
+  .no-results p { font-size: 18px; margin-top: 12px; }
+
+  .submission-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+  .submission-card-header {
+    background: var(--ink);
+    color: white;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .submission-card-header span { font-size: 13px; color: #aaa; }
+  .submission-card-header strong {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+  }
+  .submission-body { padding: 24px; }
+  .result-section-title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 24px 0 12px;
+    font-weight: 600;
+  }
+  .result-section-title:first-child { margin-top: 0; }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .result-item { display: flex; flex-direction: column; gap: 2px; }
+  .result-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .result-value { font-size: 15px; color: var(--ink); }
+  .result-value.empty { color: #bbb; font-style: italic; }
+
+  .delete-btn {
+    background: none;
+    border: 1px solid #ddd;
+    color: #999;
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all .2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .delete-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── SUCCESS BANNER ── */
+  .success-banner {
+    display: none;
+    background: #1e4d2b;
+    color: white;
+    padding: 16px 24px;
+    border-radius: 6px;
+    margin-bottom: 32px;
+    font-size: 14px;
+    align-items: center;
+    gap: 10px;
+  }
+  .success-banner.show { display: flex; }
+
+  @media (max-width: 640px) {
+    .header { padding: 36px 24px 32px; }
+    .tab-nav { padding: 0 24px; }
+    .main { padding: 32px 20px 60px; }
+    .field-grid { grid-template-columns: 1fr; }
+    .field-grid.thirds { grid-template-columns: 1fr 1fr; }
+    .result-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">Consultoría Estratégica</div>
+  <h1>Diagnóstico Previo a la Reunión</h1>
+  <p>Este formulario nos permite preparar una sesión mucho más enfocada y de valor para tu negocio. Rellénalo con la mayor honestidad posible — toda la información es confidencial.</p>
+</div>
+
+<nav class="tab-nav">
+  <button class="tab-btn active">📋 Formulario de Diagnóstico</button>
+</nav>
+
+<div class="main">
+
+  <!-- ══ SUCCESS BANNER ══ -->
+  <div class="success-banner" id="successBanner">
+    ✅ <span>Respuestas enviadas correctamente. ¡Muchas gracias! Nos pondremos en contacto contigo pronto.</span>
+  </div>
+
+  <!-- ══════════════════════════════════════ -->
+  <!--              FORM VIEW               -->
+  <!-- ══════════════════════════════════════ -->
+  <div class="form-view" id="formView">
+  <form id="diagForm">
+
+    <!-- 1. DATOS GENERALES -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-number">1</div>
+        <div class="section-title">Datos generales del negocio</div>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Nombre del centro / empresa</label>
+          <input type="text" name="nombre_centro" placeholder="Ej. FitZone Madrid">
+        </div>
+        <div class="field">
+          <label>Persona de contacto y cargo</label>
+          <input type="text" name="contacto" placeholder="Ej. Laura García – CEO">
+        </div>
+        <div class="field">
+          <label>Número de sedes</label>
+          <input type="number" name="num_sedes" placeholder="1" min="1">
+        </div>
+        <div class="field">
+          <label>Año de apertura (sede principal)</label>
+          <input type="number" name="año_apertura" placeholder="Ej. 2018" min="1980" max="2025">
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. CLIENTES Y RETENCIÓN -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-number">2</div>
+        <div class="section-title">Clientes y retención</div>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Número de socios/abonados activos</label>
+          <input type="number" name="socios_activos" placeholder="Ej. 350">
+        </div>
+        <div class="field">
+          <label>Ticket Medio mensual por cliente (€)</label>
+          <div class="input-wrap">
+            <span class="suffix">€</span>
+            <input type="number" class="has-suffix" name="ticket_medio" placeholder="Ej. 65">
+          </div>
+        </div>
+        <div class="field">
+          <label>Tasa de churn mensual estimada (%)</label>
+          <div class="input-wrap">
+            <span class="suffix">%</span>
+            <input type="number" class="has-suffix" name="churn" placeholder="Ej. 4" step="0.1">
+          </div>
+        </div>
+        <div class="field">
+          <label>Antigüedad media del cliente (meses)</label>
+          <input type="number" name="antiguedad_media" placeholder="Ej. 14">
+        </div>
+        <div class="field">
+          <label>Coste de adquisición de cliente – CAC (€)</label>
+          <div class="input-wrap">
+            <span class="suffix">€</span>
+            <input type="number" class="has-suffix" name="cac" placeholder="Ej. 45">
+          </div>
+        </div>
+        <div class="field">
+          <label>NPS o puntuación media de satisfacción</label>
+          <input type="text" name="nps" placeholder="Ej. NPS 42 / Google 4.6★">
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. DISTRIBUCIÓN POR SERVICIOS -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-number">3</div>
+        <div class="section-title">Distribución de clientes por servicio (%)</div>
+      </div>
+      <p class="hint" style="margin-bottom:20px; font-size:13px; color:var(--muted)">Indica el % aproximado de clientes en cada servicio. No es necesario que sumen 100% si los clientes combinan varios.</p>
+      <div class="field-grid thirds">
+        <div class="field">
+          <label>Abono sala / libre acceso</label>
+          <div class="input-wrap"><span class="suffix">%</span>
+          <input type="number" class="has-suffix" name="pct_sala" placeholder="0-100" min="0" max="100"></div>
+        </div>
+        <div class="field">
+          <label>Clases dirigidas / grupales</label>
+          <div class="input-wrap"><span class="suffix">%</span>
+          <input type="number" class="has-suffix" name="pct_clases" placeholder="0-100" min="0" max="100"></div>
+        </div>
+        <div class="field">
+          <label>Entrenamiento personal (PT)</label>
+          <div class="input-wrap"><span class="suffix">%</span>
+          <input type="number" class="has-suffix" name="pct_pt" placeholder="0-100" min="0" max="100"></div>
+        </div>
+        <div class="field">
+          <label>Nutrición / dietética</label>
+          <div class="input-wrap"><span class="suffix">%</span>
+          <input type="number" class="has-suffix" name="pct_nutri" placeholder="0-100" min="0" max="100"></div>
+        </div>
+        <div class="field">
+          <label>Fisioterapia / recuperación</label>
+          <div class="input-wrap"><span class="suffix">%</span>
+          <input type="number" class="has-suffix" name="pct_fisio" placeholder="0-100" min="0" max="100"></div>
+        </div>
+        <div class="field">
+          <label>B2B / convenios empresa</label>
+          <div class="input-wrap"><span class="suffix">%</span>
+          <input type="number" class="has-suffix" name="pct_b2b" placeholder="0-100" min="0" max="100"></div>
+        </div>
+        <div class="field">
+          <label>Otros servicios</label>
+          <input type="text" name="otros_servicios" placeholder="Especifica cuáles">
+        </div>
+        <div class="field">
+          <label>% ingresos fuera de cuota base</label>
+          <div class="input-wrap"><span class="suffix">%</span>
+          <input type="number" class="has-suffix" name="pct_extra_revenue" placeholder="Ej. 20" min="0" max="100"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. FINANCIERO -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-number">4</div>
+        <div class="section-title">Resultados financieros</div>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Facturación total 2025 (€)</label>
+          <div class="input-wrap"><span class="suffix">€</span>
+          <input type="number" class="has-suffix" name="facturacion_2025" placeholder="Ej. 480000"></div>
+        </div>
+        <div class="field">
+          <label>EBITDA 2025 (€ o %)</label>
+          <input type="text" name="ebitda_2025" placeholder="Ej. 72.000 € / 15%">
+        </div>
+        <div class="field">
+          <label>Facturación 2024 (€) – para comparativa</label>
+          <div class="input-wrap"><span class="suffix">€</span>
+          <input type="number" class="has-suffix" name="facturacion_2024" placeholder="Ej. 420000"></div>
+        </div>
+        <div class="field">
+          <label>Margen neto estimado (%)</label>
+          <div class="input-wrap"><span class="suffix">%</span>
+          <input type="number" class="has-suffix" name="margen_neto" placeholder="Ej. 12" step="0.1"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. EQUIPO Y OPERACIONES -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-number">5</div>
+        <div class="section-title">Equipo y operaciones</div>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Empleados fijos</label>
+          <input type="number" name="empleados_fijos" placeholder="Ej. 8">
+        </div>
+        <div class="field">
+          <label>Colaboradores / autónomos</label>
+          <input type="number" name="colaboradores" placeholder="Ej. 5">
+        </div>
+        <div class="field">
+          <label>Software de gestión actual</label>
+          <input type="text" name="software_gestion" placeholder="Ej. Trainingym, Mindbody, Excel…">
+        </div>
+        <div class="field">
+          <label>¿Tiene sistema de reserva online de clases?</label>
+          <select name="reservas_online">
+            <option value="">— Selecciona —</option>
+            <option>Sí, integrado en la app</option>
+            <option>Sí, web/enlace externo</option>
+            <option>No, se gestiona manualmente</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Ratio entrenador / cliente en clases dirigidas</label>
+          <input type="text" name="ratio_entrenador" placeholder="Ej. 1:15">
+        </div>
+        <div class="field">
+          <label>Horas de apertura semanales</label>
+          <input type="number" name="horas_apertura" placeholder="Ej. 84">
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. MARKETING Y CAPTACIÓN -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-number">6</div>
+        <div class="section-title">Marketing y captación</div>
+      </div>
+      <div class="field-grid full">
+        <div class="field">
+          <label>Canales de captación principales (selecciona todos los que apliquen)</label>
+          <div class="check-group" style="margin-top:8px">
+            <label class="check-item"><input type="checkbox" name="canal" value="Google Ads"> Google Ads</label>
+            <label class="check-item"><input type="checkbox" name="canal" value="Meta Ads"> Meta Ads (FB/IG)</label>
+            <label class="check-item"><input type="checkbox" name="canal" value="SEO/Blog"> SEO / Blog</label>
+            <label class="check-item"><input type="checkbox" name="canal" value="Referidos"> Boca a boca / Referidos</label>
+            <label class="check-item"><input type="checkbox" name="canal" value="Influencers"> Influencers / RRSS</label>
+            <label class="check-item"><input type="checkbox" name="canal" value="Convenios empresa"> Convenios empresa</label>
+            <label class="check-item"><input type="checkbox" name="canal" value="Promotores"> Promotores en calle</label>
+            <label class="check-item"><input type="checkbox" name="canal" value="Sin estrategia definida"> Sin estrategia definida</label>
+          </div>
+        </div>
+      </div>
+      <div class="field-grid" style="margin-top:20px">
+        <div class="field">
+          <label>Presupuesto mensual en marketing (€)</label>
+          <div class="input-wrap"><span class="suffix">€</span>
+          <input type="number" class="has-suffix" name="presupuesto_mkt" placeholder="Ej. 800"></div>
+        </div>
+        <div class="field">
+          <label>Nuevos clientes captados al mes</label>
+          <input type="number" name="nuevos_clientes_mes" placeholder="Ej. 25">
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. VISIÓN Y RETOS -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-number">7</div>
+        <div class="section-title">Visión, retos y objetivos</div>
+      </div>
+      <div class="field-grid full">
+        <div class="field">
+          <label>¿Cuál es tu principal cuello de botella hoy?</label>
+          <div class="check-group" style="margin-top:8px">
+            <label class="check-item"><input type="radio" name="cuello_botella" value="Captación"> Captación de clientes</label>
+            <label class="check-item"><input type="radio" name="cuello_botella" value="Retención"> Retención / churn</label>
+            <label class="check-item"><input type="radio" name="cuello_botella" value="Rentabilidad"> Rentabilidad / costes</label>
+            <label class="check-item"><input type="radio" name="cuello_botella" value="Operaciones"> Operaciones / procesos</label>
+            <label class="check-item"><input type="radio" name="cuello_botella" value="Equipo"> Equipo / talento</label>
+            <label class="check-item"><input type="radio" name="cuello_botella" value="Escalar"> Escalar / crecer</label>
+          </div>
+        </div>
+      </div>
+      <div class="field-grid full" style="margin-top:20px">
+        <div class="field">
+          <label>Objetivo principal a 12-24 meses</label>
+          <div class="check-group" style="margin-top:8px">
+            <label class="check-item"><input type="radio" name="objetivo_principal" value="Aumentar facturación"> Aumentar facturación</label>
+            <label class="check-item"><input type="radio" name="objetivo_principal" value="Abrir nuevas sedes"> Abrir nuevas sedes</label>
+            <label class="check-item"><input type="radio" name="objetivo_principal" value="Mejorar rentabilidad"> Mejorar rentabilidad</label>
+            <label class="check-item"><input type="radio" name="objetivo_principal" value="Vender el negocio"> Vender el negocio</label>
+            <label class="check-item"><input type="radio" name="objetivo_principal" value="Franquiciar"> Franquiciar</label>
+            <label class="check-item"><input type="radio" name="objetivo_principal" value="Digitalizar"> Digitalizar / automatizar</label>
+          </div>
+        </div>
+      </div>
+      <div class="field-grid full" style="margin-top:20px">
+        <div class="field">
+          <label>¿Ha intentado escalar antes? ¿Qué lo frenó?</label>
+          <textarea name="intentos_escalar" placeholder="Cuéntanos brevemente qué ocurrió…"></textarea>
+        </div>
+        <div class="field">
+          <label>¿Qué esperas obtener de la consultoría?</label>
+          <textarea name="expectativas" placeholder="Sé tan concreto como puedas…"></textarea>
+        </div>
+        <div class="field">
+          <label>Cualquier otro dato relevante que quieras compartir</label>
+          <textarea name="otros_datos" placeholder="Contexto adicional, situación especial, competencia…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="submit-area">
+      <button type="submit" class="btn-submit">Guardar respuestas →</button>
+    </div>
+
+  </form>
+  </div><!-- /form-view -->
+
+
+
+</div><!-- /main -->
+
+<script>
+// ── FORM SUBMIT ──
+document.getElementById('diagForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const btn = this.querySelector('.btn-submit');
+  btn.textContent = 'Enviando…';
+  btn.disabled = true;
+
+  // Build payload
+  const fd = new FormData(this);
+  const checkValues = [];
+  document.querySelectorAll('input[name="canal"]:checked').forEach(cb => checkValues.push(cb.value));
+  fd.delete('canal');
+  fd.append('canales_captacion', checkValues.join(', '));
+  fd.append('_fecha', new Date().toLocaleString('es-ES'));
+  fd.append('_subject', '📋 Nuevo diagnóstico: ' + (fd.get('nombre_centro') || 'Sin nombre'));
+
+  try {
+    const res = await fetch('https://formspree.io/f/xpqydlye', {
+      method: 'POST',
+      body: fd,
+      headers: { 'Accept': 'application/json' }
+    });
+
+    if (res.ok) {
+      const banner = document.getElementById('successBanner');
+      banner.classList.add('show');
+      setTimeout(() => banner.classList.remove('show'), 6000);
+      this.reset();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      alert('Hubo un problema al enviar. Por favor, inténtalo de nuevo.');
+    }
+  } catch (err) {
+    alert('Error de conexión. Comprueba tu internet e inténtalo de nuevo.');
+  }
+
+  btn.textContent = 'Guardar respuestas →';
+  btn.disabled = false;
+});
+
+
+</script>
+</body>
+</html>
